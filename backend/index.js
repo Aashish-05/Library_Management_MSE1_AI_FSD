@@ -112,6 +112,20 @@ app.get("/books", async (req, res) => {
   }
 });
 
+// SEARCH Book by Title
+app.get("/books/search", async (req, res) => {
+  try {
+    const { title } = req.query;
+
+    const books = await Book.find({
+      title: { $regex: title, $options: "i" },
+    });
+
+    res.status(200).json(books);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 // GET Book by ID
 app.get("/books/:id", async (req, res) => {
@@ -165,22 +179,14 @@ app.delete("/books/:id", async (req, res) => {
 });
 
 
-// SEARCH Book by Title
-app.get("/books/search", async (req, res) => {
-  try {
-    const { title } = req.query;
 
-    const books = await Book.find({
-      title: { $regex: title, $options: "i" },
-    });
+// Error handling Middleware
 
-    res.status(200).json(books);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+app.use((err, req, res, next) => {
+  res.status(500).json({
+    message: err.message || "Server Error"
+  });
 });
-
-
 // ================= SERVER =================
 
 const PORT = process.env.PORT || 2000;
